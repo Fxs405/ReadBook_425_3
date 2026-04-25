@@ -370,9 +370,9 @@ body {
     overflow: hidden;
 }
 
-.bookshelf {
+.books-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
 }
 
@@ -433,13 +433,16 @@ body {
 .book-card-actions {
     padding: 0 16px 16px;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .book-card-actions .btn-icon {
     flex: 1;
-    padding: 6px 12px;
-    font-size: 12px;
+    min-width: 50px;
+    padding: 5px 8px;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .annotation-toolbar {
@@ -2675,17 +2678,27 @@ body {
 }
 
 .annotation-bookmark {
-    background: rgba(255, 230, 150, 0.4);
-    border-bottom: 2px solid #f39c12;
-    padding: 0 2px;
+    background: rgba(100, 200, 255, 0.35);
+    border-bottom: 2px solid #3498db;
+    padding: 0 2px 0 18px;
     border-radius: 2px;
     position: relative;
     cursor: pointer;
     transition: background 0.2s;
 }
 
+.annotation-bookmark::before {
+    content: '🔖';
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    line-height: 1;
+}
+
 .annotation-bookmark:hover {
-    background: rgba(255, 230, 150, 0.6);
+    background: rgba(100, 200, 255, 0.55);
 }
 
 .bookmark-tooltip {
