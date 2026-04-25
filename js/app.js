@@ -1066,11 +1066,11 @@ const App = {
                         </div>
                     </div>
                     <div class="book-card-actions">
-                        <button class="btn-icon" onclick="App.openBook('${book.id}')">打开</button>
-                        <button class="btn-icon" onclick="App.openReviewModal('${book.id}')">点评</button>
-                        <button class="btn-icon" onclick="App.renameBook('${book.id}')">重命名</button>
-                        <button class="btn-icon" onclick="App.moveBook('${book.id}')">移动</button>
-                        <button class="btn-icon" onclick="App.deleteBook('${book.id}')">删除</button>
+                        <button class="btn-icon" onclick="App.openBook('${book.id}')" title="打开">📖 打开</button>
+                        <button class="btn-icon" onclick="App.openReviewModal('${book.id}')" title="点评">⭐ 点评</button>
+                        <button class="btn-icon" onclick="App.renameBook('${book.id}')" title="重命名">✏️ 重命名</button>
+                        <button class="btn-icon" onclick="App.moveBook('${book.id}')" title="移动">📁 移动</button>
+                        <button class="btn-icon" onclick="App.deleteBook('${book.id}')" title="删除">🗑️ 删除</button>
                     </div>
                 </div>
             `;
