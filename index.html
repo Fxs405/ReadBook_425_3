@@ -15,6 +15,8 @@
                 <button id="btn-stats" class="btn-icon">📊 阅读统计</button>
                 <button id="btn-history" class="btn-icon">📋 阅读记录</button>
                 <button id="btn-thoughts" class="btn-icon">💭 想法管理</button>
+                <button id="btn-reviews" class="btn-icon">📝 点评管理</button>
+                <button id="btn-bookmarks" class="btn-icon">🔖 书签管理</button>
                 <button id="btn-settings" class="btn-icon">⚙️ 设置</button>
             </div>
         </header>
@@ -278,6 +280,42 @@
             <div id="thoughts-list" class="thoughts-list"></div>
         </div>
 
+        <div id="reviews-view" class="view">
+            <div class="view-header">
+                <h2>📝 点评管理</h2>
+                <div class="reviews-filter-controls">
+                    <select id="reviews-filter-select" class="sort-select">
+                        <option value="all">全部书籍</option>
+                    </select>
+                    <select id="reviews-sort-select" class="sort-select">
+                        <option value="newest">最新添加</option>
+                        <option value="oldest">最早添加</option>
+                        <option value="rating">按评分</option>
+                    </select>
+                </div>
+            </div>
+            <div id="reviews-books-list" class="reviews-books-list"></div>
+            <div id="reviews-list" class="reviews-list hidden"></div>
+        </div>
+
+        <div id="bookmarks-view" class="view">
+            <div class="view-header">
+                <h2>🔖 书签管理</h2>
+                <div class="bookmarks-filter-controls">
+                    <select id="bookmarks-filter-select" class="sort-select">
+                        <option value="all">全部书籍</option>
+                    </select>
+                    <select id="bookmarks-sort-select" class="sort-select">
+                        <option value="newest">最新添加</option>
+                        <option value="oldest">最早添加</option>
+                        <option value="chapter">按章节</option>
+                    </select>
+                </div>
+            </div>
+            <div id="bookmarks-books-list" class="bookmarks-books-list"></div>
+            <div id="bookmarks-list" class="bookmarks-list hidden"></div>
+        </div>
+
         <div id="stats-view" class="view">
             <div class="view-header">
                 <h2>📊 阅读统计</h2>
@@ -327,6 +365,9 @@
             <div class="annotation-divider"></div>
             <button class="annotation-btn" data-type="thought" title="添加想法">
                 <span class="annotation-icon thought-icon">💭</span>
+            </button>
+            <button class="annotation-btn" data-type="bookmark" title="添加书签">
+                <span class="annotation-icon bookmark-icon">🔖</span>
             </button>
             <div class="annotation-divider"></div>
             <button class="annotation-btn" data-type="remove" title="移除标记">
@@ -487,6 +528,123 @@
                 <button id="btn-edit-thought" class="btn-secondary">编辑</button>
                 <button id="btn-delete-thought" class="btn-secondary" style="background: #e74c3c; color: white; border-color: #e74c3c;">删除</button>
                 <button id="btn-close-thought-detail" class="btn-primary">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="review-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3 id="review-modal-title">添加点评</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="settings-group">
+                <label>评分</label>
+                <div class="rating-stars" id="review-rating">
+                    <span class="star" data-rating="1">☆</span>
+                    <span class="star" data-rating="2">☆</span>
+                    <span class="star" data-rating="3">☆</span>
+                    <span class="star" data-rating="4">☆</span>
+                    <span class="star" data-rating="5">☆</span>
+                </div>
+            </div>
+            <div class="settings-group">
+                <label>点评内容</label>
+                <textarea id="review-content-input" class="review-content-input" placeholder="请输入您的点评..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-cancel-review" class="btn-secondary">取消</button>
+                <button id="btn-confirm-review" class="btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="review-detail-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3>点评详情</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="review-detail-content">
+                <div class="review-detail-item">
+                    <span class="review-detail-label">书籍：</span>
+                    <span id="review-detail-book" class="review-detail-value"></span>
+                </div>
+                <div class="review-detail-item">
+                    <span class="review-detail-label">评分：</span>
+                    <span id="review-detail-rating" class="review-detail-value"></span>
+                </div>
+                <div class="review-detail-item">
+                    <span class="review-detail-label">添加时间：</span>
+                    <span id="review-detail-time" class="review-detail-value"></span>
+                </div>
+                <div class="review-detail-item review-detail-content">
+                    <span class="review-detail-label">点评内容：</span>
+                    <div id="review-detail-content" class="review-detail-content-text"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-edit-review" class="btn-secondary">编辑</button>
+                <button id="btn-delete-review" class="btn-secondary" style="background: #e74c3c; color: white; border-color: #e74c3c;">删除</button>
+                <button id="btn-close-review-detail" class="btn-primary">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookmark-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3 id="bookmark-modal-title">添加书签</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="settings-group">
+                <label>选中的文字</label>
+                <div id="bookmark-selected-text" class="bookmark-selected-text"></div>
+            </div>
+            <div class="settings-group">
+                <label>书签备注</label>
+                <textarea id="bookmark-note-input" class="bookmark-note-input" placeholder="请输入书签备注（可选）..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-cancel-bookmark" class="btn-secondary">取消</button>
+                <button id="btn-confirm-bookmark" class="btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookmark-detail-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3>书签详情</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="bookmark-detail-content">
+                <div class="bookmark-detail-item">
+                    <span class="bookmark-detail-label">书籍：</span>
+                    <span id="bookmark-detail-book" class="bookmark-detail-value"></span>
+                </div>
+                <div class="bookmark-detail-item">
+                    <span class="bookmark-detail-label">章节：</span>
+                    <span id="bookmark-detail-chapter" class="bookmark-detail-value"></span>
+                </div>
+                <div class="bookmark-detail-item">
+                    <span class="bookmark-detail-label">添加时间：</span>
+                    <span id="bookmark-detail-time" class="bookmark-detail-value"></span>
+                </div>
+                <div class="bookmark-detail-item bookmark-detail-text">
+                    <span class="bookmark-detail-label">选中文字：</span>
+                    <div id="bookmark-detail-text" class="bookmark-detail-text-content"></div>
+                </div>
+                <div class="bookmark-detail-item bookmark-detail-note">
+                    <span class="bookmark-detail-label">备注：</span>
+                    <div id="bookmark-detail-note" class="bookmark-detail-note-content"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-edit-bookmark" class="btn-secondary">编辑</button>
+                <button id="btn-delete-bookmark" class="btn-secondary" style="background: #e74c3c; color: white; border-color: #e74c3c;">删除</button>
+                <button id="btn-jump-bookmark" class="btn-primary">跳转</button>
+                <button id="btn-close-bookmark-detail" class="btn-primary">关闭</button>
             </div>
         </div>
     </div>

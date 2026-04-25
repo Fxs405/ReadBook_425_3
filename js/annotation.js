@@ -9,6 +9,11 @@ const AnnotationManager = {
     isEditingThought: false,
     savedThoughtRange: null,
     savedThoughtReaderId: null,
+    savedBookmarkRange: null,
+    savedBookmarkReaderId: null,
+    currentBookmarkId: null,
+    currentBookmarkBookId: null,
+    isEditingBookmark: false,
     
     init() {
         this.toolbar = document.getElementById('annotation-toolbar');
@@ -27,6 +32,8 @@ const AnnotationManager = {
                     this.removeSelectedAnnotation();
                 } else if (type === 'thought') {
                     this.openThoughtModal();
+                } else if (type === 'bookmark') {
+                    this.openBookmarkModal();
                 } else {
                     this.applyAnnotation(type, this.currentColor);
                 }
@@ -666,5 +673,244 @@ const AnnotationManager = {
         }
         
         return nodes;
+    },
+
+    openBookmarkModal() {
+        if (!this.selectedRange || this.selectedRange.isCollapsed) return;
+
+        const selectedText = this.selectedRange.toString();
+        const modalTitle = document.getElementById('bookmark-modal-title');
+        const selectedTextEl = document.getElementById('bookmark-selected-text');
+        const bookmarkInput = document.getElementById('bookmark-note-input');
+
+        if (modalTitle) {
+            modalTitle.textContent = '添加书签';
+        }
+        if (selectedTextEl) {
+            selectedTextEl.textContent = selectedText;
+        }
+        if (bookmarkInput) {
+            bookmarkInput.value = '';
+            bookmarkInput.focus();
+        }
+
+        this.isEditingBookmark = false;
+        this.currentBookmarkId = null;
+
+        this.savedBookmarkRange = this.selectedRange.cloneRange();
+        this.savedBookmarkReaderId = this.selectedReaderId;
+
+        this.hideToolbar();
+
+        const modal = document.getElementById('bookmark-modal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    },
+
+    openBookmarkEditModal(bookmarkId, bookId) {
+        const bookmark = Storage.getBookmark(bookId, bookmarkId);
+        if (!bookmark) return;
+
+        const modalTitle = document.getElementById('bookmark-modal-title');
+        const selectedTextEl = document.getElementById('bookmark-selected-text');
+        const bookmarkInput = document.getElementById('bookmark-note-input');
+
+        if (modalTitle) {
+            modalTitle.textContent = '编辑书签';
+        }
+        if (selectedTextEl) {
+            selectedTextEl.textContent = bookmark.text || '';
+        }
+        if (bookmarkInput) {
+            bookmarkInput.value = bookmark.note || '';
+            bookmarkInput.focus();
+        }
+
+        this.isEditingBookmark = true;
+        this.currentBookmarkId = bookmarkId;
+        this.currentBookmarkBookId = bookId;
+
+        const modal = document.getElementById('bookmark-modal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    },
+
+    saveBookmark() {
+        const bookmarkInput = document.getElementById('bookmark-note-input');
+        const selectedTextEl = document.getElementById('bookmark-selected-text');
+
+        if (!bookmarkInput) return;
+
+        const note = bookmarkInput.value.trim();
+        const selectedText = selectedTextEl ? selectedTextEl.textContent : '';
+
+        if (this.isEditingBookmark && this.currentBookmarkId && this.currentBookmarkBookId) {
+            Storage.updateBookmark(this.currentBookmarkBookId, this.currentBookmarkId, {
+                note: note,
+                updatedAt: Date.now()
+            });
+
+            this.closeBookmarkModal();
+
+            if (typeof App !== 'undefined' && App.loadBookmarks) {
+                App.loadBookmarks();
+            }
+            return;
+        } else {
+            if (!this.savedBookmarkReaderId) {
+                alert('请先在阅读器中选中文字');
+                return;
+            }
+
+            const reader = ReaderManager.getReader(this.savedBookmarkReaderId);
+            if (!reader || !reader.currentBook) {
+                alert('请先打开一本书');
+                return;
+            }
+
+            const bookId = reader.currentBook.id;
+            const contentEl = document.getElementById(`reader-content-${this.savedBookmarkReaderId}`);
+            const scrollTop = contentEl ? contentEl.scrollTop : 0;
+
+            const newBookmark = Storage.addBookmark(bookId, {
+                text: selectedText,
+                note: note,
+                chapterIndex: reader.currentChapterIndex,
+                chapterTitle: reader.currentBook.chapters && reader.currentBook.chapters[reader.currentChapterIndex] 
+                    ? reader.currentBook.chapters[reader.currentChapterIndex].title 
+                    : '未知章节',
+                scrollTop: scrollTop,
+                pageIndex: reader.currentPageIndex
+            });
+
+            this.applyBookmarkToText(newBookmark);
+        }
+
+        this.closeBookmarkModal();
+
+        if (typeof App !== 'undefined' && App.loadBookmarks) {
+            App.loadBookmarks();
+        }
+    },
+
+    applyBookmarkToText(bookmark) {
+        if (!this.savedBookmarkRange || this.savedBookmarkRange.isCollapsed) return;
+
+        try {
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(this.savedBookmarkRange);
+
+            const annotatedElements = this.wrapRangeWithAnnotation(this.savedBookmarkRange, 'bookmark', null);
+
+            if (annotatedElements.length > 0) {
+                annotatedElements.forEach(element => {
+                    element.dataset.bookmarkId = bookmark.id;
+                    element.dataset.bookId = bookmark.bookId;
+                    element.dataset.type = 'bookmark';
+
+                    this.addBookmarkTooltip(element, bookmark.note);
+
+                    element.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        App.showBookmarkDetail(bookmark.id, bookmark.bookId);
+                    });
+                });
+            }
+
+            window.getSelection().removeAllRanges();
+
+            this.savedBookmarkRange = null;
+            this.savedBookmarkReaderId = null;
+
+        } catch (e) {
+            console.error('Bookmark annotation error:', e);
+        }
+    },
+
+    addBookmarkTooltip(element, content) {
+        const tooltip = document.createElement('div');
+        tooltip.className = 'bookmark-tooltip';
+
+        const label = document.createElement('div');
+        label.className = 'bookmark-tooltip-label';
+        label.textContent = '书签：';
+
+        const text = document.createElement('div');
+        text.className = 'bookmark-tooltip-text';
+        text.textContent = content || '(无备注)';
+
+        tooltip.appendChild(label);
+        tooltip.appendChild(text);
+        element.appendChild(tooltip);
+    },
+
+    closeBookmarkModal() {
+        const modal = document.getElementById('bookmark-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        this.currentBookmarkId = null;
+        this.currentBookmarkBookId = null;
+        this.isEditingBookmark = false;
+    },
+
+    applyBookmarks(readerId) {
+        const reader = ReaderManager.getReader(readerId);
+        if (!reader || !reader.currentBook) return;
+
+        const bookId = reader.currentBook.id;
+        const chapterIndex = reader.currentChapterIndex;
+
+        const bookmarks = Storage.getBookmarksByBook(bookId);
+        const chapterBookmarks = bookmarks.filter(b => b.chapterIndex === chapterIndex);
+
+        if (chapterBookmarks.length === 0) return;
+
+        const readerContent = document.getElementById(`reader-content-${readerId}`);
+        if (!readerContent) return;
+
+        chapterBookmarks.forEach(bookmark => {
+            if (!bookmark.text) return;
+
+            const textNodes = this.getAllTextNodes(readerContent);
+
+            for (let i = 0; i < textNodes.length; i++) {
+                const node = textNodes[i];
+                const text = node.textContent;
+                const index = text.indexOf(bookmark.text);
+
+                if (index !== -1) {
+                    try {
+                        const range = document.createRange();
+                        range.setStart(node, index);
+                        range.setEnd(node, index + bookmark.text.length);
+
+                        const annotatedElements = this.wrapRangeWithAnnotation(range, 'bookmark', null);
+
+                        if (annotatedElements.length > 0) {
+                            annotatedElements.forEach(element => {
+                                element.dataset.bookmarkId = bookmark.id;
+                                element.dataset.bookId = bookId;
+                                element.dataset.type = 'bookmark';
+
+                                this.addBookmarkTooltip(element, bookmark.note);
+
+                                element.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    App.showBookmarkDetail(bookmark.id, bookId);
+                                });
+                            });
+                        }
+                    } catch (e) {
+                        console.error('Error applying bookmark:', e);
+                    }
+
+                    break;
+                }
+            }
+        });
     }
 };
