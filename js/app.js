@@ -47,6 +47,20 @@ const App = {
                 this.switchView('thoughts');
             });
         }
+
+        const btnReviews = document.getElementById('btn-reviews');
+        if (btnReviews) {
+            btnReviews.addEventListener('click', () => {
+                this.switchView('reviews');
+            });
+        }
+
+        const btnBookmarks = document.getElementById('btn-bookmarks');
+        if (btnBookmarks) {
+            btnBookmarks.addEventListener('click', () => {
+                this.switchView('bookmarks');
+            });
+        }
         
         document.querySelectorAll('.stats-period-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -643,6 +657,126 @@ const App = {
                 }
             }
         });
+
+        const reviewsFilterSelect = document.getElementById('reviews-filter-select');
+        if (reviewsFilterSelect) {
+            reviewsFilterSelect.addEventListener('change', () => {
+                this.loadReviews();
+            });
+        }
+
+        const reviewsSortSelect = document.getElementById('reviews-sort-select');
+        if (reviewsSortSelect) {
+            reviewsSortSelect.addEventListener('change', () => {
+                this.loadReviews();
+            });
+        }
+
+        const ratingStars = document.querySelectorAll('#review-rating .star');
+        ratingStars.forEach(star => {
+            star.addEventListener('click', () => {
+                const rating = parseInt(star.dataset.rating);
+                this.updateRating(rating);
+            });
+            star.addEventListener('mouseenter', () => {
+                const rating = parseInt(star.dataset.rating);
+                this.previewRating(rating);
+            });
+            star.addEventListener('mouseleave', () => {
+                this.updateRating(this.currentReviewRating);
+            });
+        });
+
+        const btnConfirmReview = document.getElementById('btn-confirm-review');
+        if (btnConfirmReview) {
+            btnConfirmReview.addEventListener('click', () => {
+                this.saveReview();
+            });
+        }
+
+        const btnCancelReview = document.getElementById('btn-cancel-review');
+        if (btnCancelReview) {
+            btnCancelReview.addEventListener('click', () => {
+                this.hideReviewModal();
+            });
+        }
+
+        const btnEditReview = document.getElementById('btn-edit-review');
+        if (btnEditReview) {
+            btnEditReview.addEventListener('click', () => {
+                this.editCurrentReview();
+            });
+        }
+
+        const btnDeleteReview = document.getElementById('btn-delete-review');
+        if (btnDeleteReview) {
+            btnDeleteReview.addEventListener('click', () => {
+                this.deleteCurrentReview();
+            });
+        }
+
+        const btnCloseReviewDetail = document.getElementById('btn-close-review-detail');
+        if (btnCloseReviewDetail) {
+            btnCloseReviewDetail.addEventListener('click', () => {
+                this.hideReviewDetailModal();
+            });
+        }
+
+        const bookmarksFilterSelect = document.getElementById('bookmarks-filter-select');
+        if (bookmarksFilterSelect) {
+            bookmarksFilterSelect.addEventListener('change', () => {
+                this.loadBookmarks();
+            });
+        }
+
+        const bookmarksSortSelect = document.getElementById('bookmarks-sort-select');
+        if (bookmarksSortSelect) {
+            bookmarksSortSelect.addEventListener('change', () => {
+                this.loadBookmarks();
+            });
+        }
+
+        const btnConfirmBookmark = document.getElementById('btn-confirm-bookmark');
+        if (btnConfirmBookmark) {
+            btnConfirmBookmark.addEventListener('click', () => {
+                AnnotationManager.saveBookmark();
+            });
+        }
+
+        const btnCancelBookmark = document.getElementById('btn-cancel-bookmark');
+        if (btnCancelBookmark) {
+            btnCancelBookmark.addEventListener('click', () => {
+                AnnotationManager.closeBookmarkModal();
+            });
+        }
+
+        const btnEditBookmark = document.getElementById('btn-edit-bookmark');
+        if (btnEditBookmark) {
+            btnEditBookmark.addEventListener('click', () => {
+                this.editCurrentBookmark();
+            });
+        }
+
+        const btnDeleteBookmark = document.getElementById('btn-delete-bookmark');
+        if (btnDeleteBookmark) {
+            btnDeleteBookmark.addEventListener('click', () => {
+                this.deleteCurrentBookmark();
+            });
+        }
+
+        const btnJumpBookmark = document.getElementById('btn-jump-bookmark');
+        if (btnJumpBookmark) {
+            btnJumpBookmark.addEventListener('click', () => {
+                this.jumpToBookmarkFromDetail();
+            });
+        }
+
+        const btnCloseBookmarkDetail = document.getElementById('btn-close-bookmark-detail');
+        if (btnCloseBookmarkDetail) {
+            btnCloseBookmarkDetail.addEventListener('click', () => {
+                this.hideBookmarkDetailModal();
+            });
+        }
     },
     
     setFilter(filter) {
@@ -723,6 +857,10 @@ const App = {
             this.loadStats('day');
         } else if (viewName === 'thoughts') {
             this.loadThoughts();
+        } else if (viewName === 'reviews') {
+            this.loadReviews();
+        } else if (viewName === 'bookmarks') {
+            this.loadBookmarks();
         }
     },
     
@@ -929,6 +1067,7 @@ const App = {
                     </div>
                     <div class="book-card-actions">
                         <button class="btn-icon" onclick="App.openBook('${book.id}')">打开</button>
+                        <button class="btn-icon" onclick="App.openReviewModal('${book.id}')">点评</button>
                         <button class="btn-icon" onclick="App.renameBook('${book.id}')">重命名</button>
                         <button class="btn-icon" onclick="App.moveBook('${book.id}')">移动</button>
                         <button class="btn-icon" onclick="App.deleteBook('${book.id}')">删除</button>
@@ -1858,6 +1997,605 @@ const App = {
             modal.classList.remove('active');
         }
         this.currentThoughtDetail = null;
+    },
+
+    currentReviewDetail: null,
+    currentReviewBookId: null,
+    currentReviewRating: 0,
+    currentEditingReviewId: null,
+
+    openReviewModal(bookId) {
+        const book = Storage.getBook(bookId);
+        if (!book) return;
+
+        this.currentReviewBookId = bookId;
+        this.currentReviewRating = 0;
+        this.currentEditingReviewId = null;
+
+        const modalTitle = document.getElementById('review-modal-title');
+        const contentInput = document.getElementById('review-content-input');
+        const starsContainer = document.getElementById('review-rating');
+
+        if (modalTitle) {
+            modalTitle.textContent = `点评: ${book.title}`;
+        }
+        if (contentInput) {
+            contentInput.value = '';
+            contentInput.focus();
+        }
+
+        this.resetRatingStars();
+
+        const modal = document.getElementById('review-modal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    },
+
+    resetRatingStars() {
+        const stars = document.querySelectorAll('#review-rating .star');
+        stars.forEach(star => {
+            star.textContent = '☆';
+            star.classList.remove('active');
+        });
+    },
+
+    updateRating(rating) {
+        this.currentReviewRating = rating;
+        const stars = document.querySelectorAll('#review-rating .star');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.textContent = '★';
+                star.classList.add('active');
+            } else {
+                star.textContent = '☆';
+                star.classList.remove('active');
+            }
+        });
+    },
+
+    previewRating(rating) {
+        const stars = document.querySelectorAll('#review-rating .star');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.textContent = '★';
+                star.classList.add('active');
+            } else {
+                star.textContent = '☆';
+                star.classList.remove('active');
+            }
+        });
+    },
+
+    saveReview() {
+        const contentInput = document.getElementById('review-content-input');
+        if (!contentInput || !this.currentReviewBookId) return;
+
+        const content = contentInput.value.trim();
+
+        if (this.currentEditingReviewId) {
+            Storage.updateReview(
+                this.currentReviewBookId,
+                this.currentEditingReviewId,
+                {
+                    content: content,
+                    rating: this.currentReviewRating
+                }
+            );
+        } else {
+            Storage.addReview(this.currentReviewBookId, {
+                content: content,
+                rating: this.currentReviewRating
+            });
+        }
+
+        this.hideReviewModal();
+        this.loadReviews();
+
+        alert('点评保存成功！');
+    },
+
+    hideReviewModal() {
+        const modal = document.getElementById('review-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        this.currentReviewBookId = null;
+        this.currentReviewRating = 0;
+        this.currentEditingReviewId = null;
+    },
+
+    loadReviews() {
+        const filterSelect = document.getElementById('reviews-filter-select');
+        const sortSelect = document.getElementById('reviews-sort-select');
+        const booksList = document.getElementById('reviews-books-list');
+        const reviewsList = document.getElementById('reviews-list');
+
+        if (!booksList || !reviewsList) return;
+
+        this.populateReviewsFilterSelect();
+
+        const filterValue = filterSelect ? filterSelect.value : 'all';
+        const sortValue = sortSelect ? sortSelect.value : 'newest';
+
+        if (filterValue === 'all') {
+            const booksWithReviews = Storage.getBooksWithReviews();
+
+            if (booksWithReviews.length === 0) {
+                booksList.classList.remove('hidden');
+                reviewsList.classList.add('hidden');
+                booksList.innerHTML = `
+                    <div class="thought-empty">
+                        <p>暂无点评记录</p>
+                        <p style="font-size: 13px; margin-top: 8px;">在书架中点击"点评"按钮添加点评</p>
+                    </div>
+                `;
+                return;
+            }
+
+            booksList.classList.remove('hidden');
+            reviewsList.classList.add('hidden');
+
+            let html = '';
+            booksWithReviews.forEach(book => {
+                const avgRating = book.avgRating || 0;
+                const stars = '★'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating));
+
+                html += `
+                    <div class="review-book-item" onclick="App.showBookReviews('${book.id}')">
+                        <div class="review-book-icon">📖</div>
+                        <div class="review-book-info">
+                            <div class="review-book-title">${this.escapeHtml(book.title)}</div>
+                            <div class="review-book-meta">
+                                <span class="review-book-stars">${stars}</span>
+                                <span class="review-book-count">${book.reviewCount} 条点评</span>
+                            </div>
+                        </div>
+                        <div class="review-book-arrow">▶</div>
+                    </div>
+                `;
+            });
+
+            booksList.innerHTML = html;
+        } else {
+            this.showBookReviews(filterValue);
+        }
+    },
+
+    populateReviewsFilterSelect() {
+        const filterSelect = document.getElementById('reviews-filter-select');
+        if (!filterSelect) return;
+
+        const currentValue = filterSelect.value;
+
+        const booksWithReviews = Storage.getBooksWithReviews();
+
+        let optionsHtml = '<option value="all">全部书籍</option>';
+        booksWithReviews.forEach(book => {
+            optionsHtml += `<option value="${book.id}">${this.escapeHtml(book.title)} (${book.reviewCount})</option>`;
+        });
+
+        filterSelect.innerHTML = optionsHtml;
+
+        if (currentValue && currentValue !== 'all') {
+            filterSelect.value = currentValue;
+        }
+    },
+
+    showBookReviews(bookId) {
+        const booksList = document.getElementById('reviews-books-list');
+        const reviewsList = document.getElementById('reviews-list');
+        const filterSelect = document.getElementById('reviews-filter-select');
+        const sortSelect = document.getElementById('reviews-sort-select');
+
+        if (!reviewsList) return;
+
+        if (filterSelect && filterSelect.value === 'all') {
+            filterSelect.value = bookId;
+        }
+
+        const sortValue = sortSelect ? sortSelect.value : 'newest';
+        const book = Storage.getBook(bookId);
+        let reviews = Storage.getReviewsByBook(bookId);
+
+        if (reviews.length === 0) {
+            reviewsList.innerHTML = `
+                <div class="thought-empty">
+                    <p>该书籍暂无点评</p>
+                </div>
+            `;
+            booksList.classList.add('hidden');
+            reviewsList.classList.remove('hidden');
+            return;
+        }
+
+        switch (sortValue) {
+            case 'newest':
+                reviews.sort((a, b) => b.createdAt - a.createdAt);
+                break;
+            case 'oldest':
+                reviews.sort((a, b) => a.createdAt - b.createdAt);
+                break;
+            case 'rating':
+                reviews.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+                break;
+        }
+
+        let html = `
+            <div class="review-back-btn" onclick="App.backToReviewBooks()">
+                <span>◀</span> 返回书籍列表
+            </div>
+            <div class="review-book-header">
+                <span class="review-book-title-large">📖 ${this.escapeHtml(book ? book.title : '未知书籍')}</span>
+            </div>
+        `;
+
+        reviews.forEach(review => {
+            const date = new Date(review.createdAt);
+            const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+            const stars = review.rating ? '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) : '暂无评分';
+
+            html += `
+                <div class="review-item" onclick="App.showReviewDetail('${review.id}', '${bookId}')">
+                    <div class="review-header">
+                        <div class="review-stars">${stars}</div>
+                        <div class="review-time">${dateStr}</div>
+                    </div>
+                    <div class="review-content">${this.escapeHtml(review.content || '')}</div>
+                </div>
+            `;
+        });
+
+        reviewsList.innerHTML = html;
+        booksList.classList.add('hidden');
+        reviewsList.classList.remove('hidden');
+    },
+
+    backToReviewBooks() {
+        const filterSelect = document.getElementById('reviews-filter-select');
+        if (filterSelect) {
+            filterSelect.value = 'all';
+        }
+        this.loadReviews();
+    },
+
+    showReviewDetail(reviewId, bookId) {
+        const review = Storage.getReview(bookId, reviewId);
+        if (!review) return;
+
+        this.currentReviewDetail = { id: reviewId, bookId: bookId };
+
+        const book = Storage.getBook(bookId);
+        const bookTitle = book ? book.title : '未知书籍';
+        const date = new Date(review.createdAt);
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        const stars = review.rating ? '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) : '暂无评分';
+
+        const bookEl = document.getElementById('review-detail-book');
+        const ratingEl = document.getElementById('review-detail-rating');
+        const timeEl = document.getElementById('review-detail-time');
+        const contentEl = document.getElementById('review-detail-content');
+
+        if (bookEl) bookEl.textContent = bookTitle;
+        if (ratingEl) ratingEl.textContent = stars;
+        if (timeEl) timeEl.textContent = dateStr;
+        if (contentEl) contentEl.textContent = review.content || '';
+
+        this.showModal('review-detail-modal');
+    },
+
+    editCurrentReview() {
+        if (!this.currentReviewDetail) return;
+
+        const reviewId = this.currentReviewDetail.id;
+        const bookId = this.currentReviewDetail.bookId;
+        const review = Storage.getReview(bookId, reviewId);
+
+        if (!review) return;
+
+        this.hideReviewDetailModal();
+        this.currentReviewBookId = bookId;
+        this.currentReviewRating = review.rating || 0;
+        this.currentEditingReviewId = reviewId;
+
+        const modalTitle = document.getElementById('review-modal-title');
+        const contentInput = document.getElementById('review-content-input');
+
+        if (modalTitle) {
+            const book = Storage.getBook(bookId);
+            modalTitle.textContent = `编辑点评: ${book ? book.title : '未知书籍'}`;
+        }
+        if (contentInput) {
+            contentInput.value = review.content || '';
+            contentInput.focus();
+        }
+
+        this.updateRating(this.currentReviewRating);
+
+        const modal = document.getElementById('review-modal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    },
+
+    deleteCurrentReview() {
+        if (!this.currentReviewDetail) return;
+
+        if (confirm('确定要删除这条点评吗？')) {
+            Storage.removeReview(this.currentReviewDetail.bookId, this.currentReviewDetail.id);
+            this.hideReviewDetailModal();
+            this.loadReviews();
+        }
+    },
+
+    hideReviewDetailModal() {
+        const modal = document.getElementById('review-detail-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        this.currentReviewDetail = null;
+    },
+
+    currentBookmarkDetail: null,
+
+    loadBookmarks() {
+        const filterSelect = document.getElementById('bookmarks-filter-select');
+        const sortSelect = document.getElementById('bookmarks-sort-select');
+        const booksList = document.getElementById('bookmarks-books-list');
+        const bookmarksList = document.getElementById('bookmarks-list');
+
+        if (!booksList || !bookmarksList) return;
+
+        this.populateBookmarksFilterSelect();
+
+        const filterValue = filterSelect ? filterSelect.value : 'all';
+        const sortValue = sortSelect ? sortSelect.value : 'newest';
+
+        if (filterValue === 'all') {
+            const booksWithBookmarks = Storage.getBooksWithBookmarks();
+
+            if (booksWithBookmarks.length === 0) {
+                booksList.classList.remove('hidden');
+                bookmarksList.classList.add('hidden');
+                booksList.innerHTML = `
+                    <div class="thought-empty">
+                        <p>暂无书签记录</p>
+                        <p style="font-size: 13px; margin-top: 8px;">在阅读时选中文字，点击"🔖"按钮添加书签</p>
+                    </div>
+                `;
+                return;
+            }
+
+            booksList.classList.remove('hidden');
+            bookmarksList.classList.add('hidden');
+
+            let html = '';
+            booksWithBookmarks.forEach(book => {
+                html += `
+                    <div class="bookmark-book-item" onclick="App.showBookBookmarks('${book.id}')">
+                        <div class="bookmark-book-icon">📖</div>
+                        <div class="bookmark-book-info">
+                            <div class="bookmark-book-title">${this.escapeHtml(book.title)}</div>
+                            <div class="bookmark-book-meta">
+                                <span class="bookmark-book-count">${book.bookmarkCount} 个书签</span>
+                            </div>
+                        </div>
+                        <div class="bookmark-book-arrow">▶</div>
+                    </div>
+                `;
+            });
+
+            booksList.innerHTML = html;
+        } else {
+            this.showBookBookmarks(filterValue);
+        }
+    },
+
+    populateBookmarksFilterSelect() {
+        const filterSelect = document.getElementById('bookmarks-filter-select');
+        if (!filterSelect) return;
+
+        const currentValue = filterSelect.value;
+
+        const booksWithBookmarks = Storage.getBooksWithBookmarks();
+
+        let optionsHtml = '<option value="all">全部书籍</option>';
+        booksWithBookmarks.forEach(book => {
+            optionsHtml += `<option value="${book.id}">${this.escapeHtml(book.title)} (${book.bookmarkCount})</option>`;
+        });
+
+        filterSelect.innerHTML = optionsHtml;
+
+        if (currentValue && currentValue !== 'all') {
+            filterSelect.value = currentValue;
+        }
+    },
+
+    showBookBookmarks(bookId) {
+        const booksList = document.getElementById('bookmarks-books-list');
+        const bookmarksList = document.getElementById('bookmarks-list');
+        const filterSelect = document.getElementById('bookmarks-filter-select');
+        const sortSelect = document.getElementById('bookmarks-sort-select');
+
+        if (!bookmarksList) return;
+
+        if (filterSelect && filterSelect.value === 'all') {
+            filterSelect.value = bookId;
+        }
+
+        const sortValue = sortSelect ? sortSelect.value : 'newest';
+        const book = Storage.getBook(bookId);
+        let bookmarks = Storage.getBookmarksByBook(bookId);
+
+        if (bookmarks.length === 0) {
+            bookmarksList.innerHTML = `
+                <div class="thought-empty">
+                    <p>该书籍暂无书签</p>
+                </div>
+            `;
+            booksList.classList.add('hidden');
+            bookmarksList.classList.remove('hidden');
+            return;
+        }
+
+        switch (sortValue) {
+            case 'newest':
+                bookmarks.sort((a, b) => b.createdAt - a.createdAt);
+                break;
+            case 'oldest':
+                bookmarks.sort((a, b) => a.createdAt - b.createdAt);
+                break;
+            case 'chapter':
+                bookmarks.sort((a, b) => (a.chapterIndex || 0) - (b.chapterIndex || 0));
+                break;
+        }
+
+        let html = `
+            <div class="bookmark-back-btn" onclick="App.backToBookmarkBooks()">
+                <span>◀</span> 返回书籍列表
+            </div>
+            <div class="bookmark-book-header">
+                <span class="bookmark-book-title-large">📖 ${this.escapeHtml(book ? book.title : '未知书籍')}</span>
+            </div>
+        `;
+
+        bookmarks.forEach(bookmark => {
+            const date = new Date(bookmark.createdAt);
+            const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+            html += `
+                <div class="bookmark-item" onclick="App.showBookmarkDetail('${bookmark.id}', '${bookId}')">
+                    <div class="bookmark-header">
+                        <div class="bookmark-icon">🔖</div>
+                        <div class="bookmark-info">
+                            <div class="bookmark-chapter">📑 ${this.escapeHtml(bookmark.chapterTitle || '未知章节')}</div>
+                            <div class="bookmark-time">${dateStr}</div>
+                        </div>
+                        <div class="bookmark-jump-btn" onclick="event.stopPropagation(); App.jumpToBookmark('${bookmark.id}', '${bookId}')">跳转</div>
+                    </div>
+                    <div class="bookmark-text">${this.escapeHtml(bookmark.text || '')}</div>
+                    ${bookmark.note ? `<div class="bookmark-note">${this.escapeHtml(bookmark.note)}</div>` : ''}
+                </div>
+            `;
+        });
+
+        bookmarksList.innerHTML = html;
+        booksList.classList.add('hidden');
+        bookmarksList.classList.remove('hidden');
+    },
+
+    backToBookmarkBooks() {
+        const filterSelect = document.getElementById('bookmarks-filter-select');
+        if (filterSelect) {
+            filterSelect.value = 'all';
+        }
+        this.loadBookmarks();
+    },
+
+    showBookmarkDetail(bookmarkId, bookId) {
+        const bookmark = Storage.getBookmark(bookId, bookmarkId);
+        if (!bookmark) return;
+
+        this.currentBookmarkDetail = { id: bookmarkId, bookId: bookId };
+
+        const book = Storage.getBook(bookId);
+        const bookTitle = book ? book.title : '未知书籍';
+        const date = new Date(bookmark.createdAt);
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+        const bookEl = document.getElementById('bookmark-detail-book');
+        const chapterEl = document.getElementById('bookmark-detail-chapter');
+        const timeEl = document.getElementById('bookmark-detail-time');
+        const textEl = document.getElementById('bookmark-detail-text');
+        const noteEl = document.getElementById('bookmark-detail-note');
+
+        if (bookEl) bookEl.textContent = bookTitle;
+        if (chapterEl) chapterEl.textContent = bookmark.chapterTitle || '未知章节';
+        if (timeEl) timeEl.textContent = dateStr;
+        if (textEl) textEl.textContent = bookmark.text || '';
+        if (noteEl) noteEl.textContent = bookmark.note || '(无备注)';
+
+        this.showModal('bookmark-detail-modal');
+    },
+
+    editCurrentBookmark() {
+        if (!this.currentBookmarkDetail) return;
+
+        const bookmarkId = this.currentBookmarkDetail.id;
+        const bookId = this.currentBookmarkDetail.bookId;
+
+        this.hideBookmarkDetailModal();
+        AnnotationManager.openBookmarkEditModal(bookmarkId, bookId);
+    },
+
+    deleteCurrentBookmark() {
+        if (!this.currentBookmarkDetail) return;
+
+        if (confirm('确定要删除这个书签吗？')) {
+            Storage.removeBookmark(this.currentBookmarkDetail.bookId, this.currentBookmarkDetail.id);
+            this.hideBookmarkDetailModal();
+            this.loadBookmarks();
+        }
+    },
+
+    jumpToBookmark(bookmarkId, bookId) {
+        const bookmark = Storage.getBookmark(bookId, bookmarkId);
+        if (!bookmark) return;
+
+        const book = Storage.getBook(bookId);
+        if (!book) {
+            alert('书籍不存在');
+            return;
+        }
+
+        this.hideBookmarkDetailModal();
+        this.hideAllModals();
+
+        this.openBookInReaderForBookmark(bookId, bookmark);
+    },
+
+    openBookInReaderForBookmark(bookId, bookmark) {
+        const book = Storage.getBook(bookId);
+        if (!book) {
+            alert('书籍不存在');
+            return;
+        }
+
+        if (bookmark.chapterIndex !== undefined) {
+            book.currentChapter = bookmark.chapterIndex;
+            if (bookmark.scrollTop !== undefined) {
+                book.scrollTop = bookmark.scrollTop;
+            }
+            if (bookmark.pageIndex !== undefined) {
+                book.currentPage = bookmark.pageIndex;
+            }
+            Storage.updateBook(bookId, {
+                currentChapter: bookmark.chapterIndex,
+                scrollTop: bookmark.scrollTop || 0,
+                currentPage: bookmark.pageIndex || 0
+            });
+        }
+
+        this.switchView('reader');
+        ReaderManager.setActiveReader(1);
+        ReaderManager.loadBook(1, book);
+    },
+
+    jumpToBookmarkFromDetail() {
+        if (!this.currentBookmarkDetail) return;
+
+        const bookmarkId = this.currentBookmarkDetail.id;
+        const bookId = this.currentBookmarkDetail.bookId;
+
+        this.jumpToBookmark(bookmarkId, bookId);
+    },
+
+    hideBookmarkDetailModal() {
+        const modal = document.getElementById('bookmark-detail-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        this.currentBookmarkDetail = null;
     }
 };
 

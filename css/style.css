@@ -370,9 +370,9 @@ body {
     overflow: hidden;
 }
 
-.bookshelf {
+.books-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
 }
 
@@ -433,13 +433,16 @@ body {
 .book-card-actions {
     padding: 0 16px 16px;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .book-card-actions .btn-icon {
     flex: 1;
-    padding: 6px 12px;
-    font-size: 12px;
+    min-width: 50px;
+    padding: 5px 8px;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .annotation-toolbar {
@@ -2260,4 +2263,571 @@ body {
     .width-presets {
         flex-wrap: wrap;
     }
+}
+
+.reviews-filter-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.reviews-books-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reviews-books-list.hidden {
+    display: none;
+}
+
+.review-book-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.review-book-item:hover {
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+}
+
+.review-book-icon {
+    font-size: 32px;
+}
+
+.review-book-info {
+    flex: 1;
+}
+
+.review-book-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.review-book-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.review-book-stars {
+    font-size: 14px;
+    color: #f39c12;
+}
+
+.review-book-count {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.review-book-arrow {
+    font-size: 14px;
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.reviews-list.hidden {
+    display: none;
+}
+
+.review-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    transition: all 0.2s;
+}
+
+.review-back-btn:hover {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--accent);
+}
+
+.review-book-header {
+    margin-bottom: 16px;
+}
+
+.review-book-title-large {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.review-item {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.review-item:hover {
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.review-stars {
+    font-size: 16px;
+    color: #f39c12;
+}
+
+.review-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.review-content {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 4px;
+}
+
+.star {
+    font-size: 24px;
+    cursor: pointer;
+    color: #f39c12;
+    transition: transform 0.1s;
+    user-select: none;
+}
+
+.star:hover {
+    transform: scale(1.1);
+}
+
+.star.active {
+    color: #f39c12;
+}
+
+.review-content-input {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px 16px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.review-content-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.review-detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.review-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.review-detail-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 70px;
+    flex-shrink: 0;
+}
+
+.review-detail-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.review-detail-content-text {
+    background: var(--bg-secondary);
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    border: 1px solid var(--border);
+}
+
+.bookmarks-filter-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.bookmarks-books-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bookmarks-books-list.hidden {
+    display: none;
+}
+
+.bookmark-book-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.bookmark-book-item:hover {
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+}
+
+.bookmark-book-icon {
+    font-size: 32px;
+}
+
+.bookmark-book-info {
+    flex: 1;
+}
+
+.bookmark-book-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.bookmark-book-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.bookmark-book-count {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.bookmark-book-arrow {
+    font-size: 14px;
+    color: var(--text-secondary);
+    opacity: 0.5;
+}
+
+.bookmarks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bookmarks-list.hidden {
+    display: none;
+}
+
+.bookmark-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    transition: all 0.2s;
+}
+
+.bookmark-back-btn:hover {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--accent);
+}
+
+.bookmark-book-header {
+    margin-bottom: 16px;
+}
+
+.bookmark-book-title-large {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.bookmark-item {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.bookmark-item:hover {
+    background: var(--bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow);
+}
+
+.bookmark-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.bookmark-icon {
+    font-size: 20px;
+    margin-right: 8px;
+}
+
+.bookmark-info {
+    flex: 1;
+}
+
+.bookmark-chapter {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.bookmark-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.bookmark-jump-btn {
+    padding: 4px 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.bookmark-jump-btn:hover {
+    background: var(--accent-hover);
+}
+
+.bookmark-text {
+    background: rgba(255, 230, 150, 0.3);
+    border-left: 3px solid #f39c12;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-radius: 0 6px 6px 0;
+    line-height: 1.6;
+}
+
+.bookmark-note {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+}
+
+.annotation-bookmark {
+    background: rgba(100, 200, 255, 0.35);
+    border-bottom: 2px solid #3498db;
+    padding: 0 2px 0 18px;
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.annotation-bookmark::before {
+    content: '🔖';
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.annotation-bookmark:hover {
+    background: rgba(100, 200, 255, 0.55);
+}
+
+.bookmark-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 20px var(--shadow);
+    z-index: 1000;
+    min-width: 200px;
+    max-width: 400px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+    margin-bottom: 8px;
+}
+
+.annotation-bookmark:hover .bookmark-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.bookmark-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-top-color: var(--border);
+}
+
+.bookmark-tooltip-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.bookmark-tooltip-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.bookmark-selected-text {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.bookmark-note-input {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 16px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.6;
+}
+
+.bookmark-note-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.bookmark-detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.bookmark-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.bookmark-detail-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 70px;
+    flex-shrink: 0;
+}
+
+.bookmark-detail-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.bookmark-detail-text-content {
+    background: rgba(255, 230, 150, 0.3);
+    border-left: 3px solid #f39c12;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-radius: 0 6px 6px 0;
+    line-height: 1.6;
+    margin-top: 8px;
+    white-space: pre-wrap;
+}
+
+.bookmark-detail-note-content {
+    background: var(--bg-secondary);
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    border: 1px dashed var(--border);
 }

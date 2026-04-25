@@ -8,7 +8,9 @@ const Storage = {
         DAILY_STATS: 'reader_daily_stats',
         BOOK_STATS: 'reader_book_stats',
         ANNOTATIONS: 'reader_annotations',
-        THOUGHTS: 'reader_thoughts'
+        THOUGHTS: 'reader_thoughts',
+        REVIEWS: 'reader_reviews',
+        BOOKMARKS: 'reader_bookmarks'
     },
 
     get(key) {
@@ -683,6 +685,235 @@ const Storage = {
             }
         });
         
+        return books;
+    },
+
+    getReviews() {
+        return this.get(this.KEYS.REVIEWS) || {};
+    },
+
+    getReviewsByBook(bookId) {
+        const reviews = this.getReviews();
+        return reviews[bookId] || [];
+    },
+
+    getReview(bookId, reviewId) {
+        const bookReviews = this.getReviewsByBook(bookId);
+        return bookReviews.find(r => r.id === reviewId);
+    },
+
+    addReview(bookId, review) {
+        const reviews = this.getReviews();
+        if (!reviews[bookId]) {
+            reviews[bookId] = [];
+        }
+
+        const newReview = {
+            id: `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            bookId: bookId,
+            ...review,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        };
+
+        reviews[bookId].push(newReview);
+        this.set(this.KEYS.REVIEWS, reviews);
+        return newReview;
+    },
+
+    updateReview(bookId, reviewId, updates) {
+        const reviews = this.getReviews();
+        if (!reviews[bookId]) return null;
+
+        const reviewIndex = reviews[bookId].findIndex(r => r.id === reviewId);
+        if (reviewIndex === -1) return null;
+
+        reviews[bookId][reviewIndex] = {
+            ...reviews[bookId][reviewIndex],
+            ...updates,
+            updatedAt: Date.now()
+        };
+
+        this.set(this.KEYS.REVIEWS, reviews);
+        return reviews[bookId][reviewIndex];
+    },
+
+    removeReview(bookId, reviewId) {
+        const reviews = this.getReviews();
+        if (!reviews[bookId]) return;
+
+        reviews[bookId] = reviews[bookId].filter(r => r.id !== reviewId);
+
+        if (reviews[bookId].length === 0) {
+            delete reviews[bookId];
+        }
+
+        this.set(this.KEYS.REVIEWS, reviews);
+    },
+
+    removeReviewsByBook(bookId) {
+        const reviews = this.getReviews();
+        delete reviews[bookId];
+        this.set(this.KEYS.REVIEWS, reviews);
+    },
+
+    getAllReviewsSorted(sortBy = 'newest') {
+        const reviews = this.getReviews();
+        const allReviews = [];
+
+        Object.keys(reviews).forEach(bookId => {
+            reviews[bookId].forEach(review => {
+                allReviews.push(review);
+            });
+        });
+
+        switch (sortBy) {
+            case 'newest':
+                allReviews.sort((a, b) => b.createdAt - a.createdAt);
+                break;
+            case 'oldest':
+                allReviews.sort((a, b) => a.createdAt - b.createdAt);
+                break;
+            case 'rating':
+                allReviews.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+                break;
+        }
+
+        return allReviews;
+    },
+
+    getBooksWithReviews() {
+        const reviews = this.getReviews();
+        const bookIds = Object.keys(reviews).filter(bookId => reviews[bookId].length > 0);
+        const books = [];
+
+        bookIds.forEach(bookId => {
+            const book = this.getBook(bookId);
+            if (book) {
+                const bookReviews = reviews[bookId];
+                const avgRating = bookReviews.length > 0 
+                    ? bookReviews.reduce((sum, r) => sum + (r.rating || 0), 0) / bookReviews.length 
+                    : 0;
+                books.push({
+                    ...book,
+                    reviewCount: bookReviews.length,
+                    avgRating: avgRating
+                });
+            }
+        });
+
+        return books;
+    },
+
+    getBookmarks() {
+        return this.get(this.KEYS.BOOKMARKS) || {};
+    },
+
+    getBookmarksByBook(bookId) {
+        const bookmarks = this.getBookmarks();
+        return bookmarks[bookId] || [];
+    },
+
+    getBookmark(bookId, bookmarkId) {
+        const bookBookmarks = this.getBookmarksByBook(bookId);
+        return bookBookmarks.find(b => b.id === bookmarkId);
+    },
+
+    addBookmark(bookId, bookmark) {
+        const bookmarks = this.getBookmarks();
+        if (!bookmarks[bookId]) {
+            bookmarks[bookId] = [];
+        }
+
+        const newBookmark = {
+            id: `bookmark_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            bookId: bookId,
+            ...bookmark,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        };
+
+        bookmarks[bookId].push(newBookmark);
+        this.set(this.KEYS.BOOKMARKS, bookmarks);
+        return newBookmark;
+    },
+
+    updateBookmark(bookId, bookmarkId, updates) {
+        const bookmarks = this.getBookmarks();
+        if (!bookmarks[bookId]) return null;
+
+        const bookmarkIndex = bookmarks[bookId].findIndex(b => b.id === bookmarkId);
+        if (bookmarkIndex === -1) return null;
+
+        bookmarks[bookId][bookmarkIndex] = {
+            ...bookmarks[bookId][bookmarkIndex],
+            ...updates,
+            updatedAt: Date.now()
+        };
+
+        this.set(this.KEYS.BOOKMARKS, bookmarks);
+        return bookmarks[bookId][bookmarkIndex];
+    },
+
+    removeBookmark(bookId, bookmarkId) {
+        const bookmarks = this.getBookmarks();
+        if (!bookmarks[bookId]) return;
+
+        bookmarks[bookId] = bookmarks[bookId].filter(b => b.id !== bookmarkId);
+
+        if (bookmarks[bookId].length === 0) {
+            delete bookmarks[bookId];
+        }
+
+        this.set(this.KEYS.BOOKMARKS, bookmarks);
+    },
+
+    removeBookmarksByBook(bookId) {
+        const bookmarks = this.getBookmarks();
+        delete bookmarks[bookId];
+        this.set(this.KEYS.BOOKMARKS, bookmarks);
+    },
+
+    getAllBookmarksSorted(sortBy = 'newest') {
+        const bookmarks = this.getBookmarks();
+        const allBookmarks = [];
+
+        Object.keys(bookmarks).forEach(bookId => {
+            bookmarks[bookId].forEach(bookmark => {
+                allBookmarks.push(bookmark);
+            });
+        });
+
+        switch (sortBy) {
+            case 'newest':
+                allBookmarks.sort((a, b) => b.createdAt - a.createdAt);
+                break;
+            case 'oldest':
+                allBookmarks.sort((a, b) => a.createdAt - b.createdAt);
+                break;
+            case 'chapter':
+                allBookmarks.sort((a, b) => (a.chapterIndex || 0) - (b.chapterIndex || 0));
+                break;
+        }
+
+        return allBookmarks;
+    },
+
+    getBooksWithBookmarks() {
+        const bookmarks = this.getBookmarks();
+        const bookIds = Object.keys(bookmarks).filter(bookId => bookmarks[bookId].length > 0);
+        const books = [];
+
+        bookIds.forEach(bookId => {
+            const book = this.getBook(bookId);
+            if (book) {
+                books.push({
+                    ...book,
+                    bookmarkCount: bookmarks[bookId].length
+                });
+            }
+        });
+
         return books;
     }
 };
