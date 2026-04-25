@@ -308,6 +308,9 @@ const ReaderManager = {
                         if (AnnotationManager.applyThoughts) {
                             AnnotationManager.applyThoughts(readerId);
                         }
+                        if (AnnotationManager.applyBookmarks) {
+                            AnnotationManager.applyBookmarks(readerId);
+                        }
                     }
                 });
             } else {
@@ -318,6 +321,9 @@ const ReaderManager = {
                     }
                     if (AnnotationManager.applyThoughts) {
                         AnnotationManager.applyThoughts(readerId);
+                    }
+                    if (AnnotationManager.applyBookmarks) {
+                        AnnotationManager.applyBookmarks(readerId);
                     }
                 }
             }
